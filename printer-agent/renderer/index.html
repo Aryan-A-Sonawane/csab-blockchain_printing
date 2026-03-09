@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!--
+    Strict CSP: no inline scripts, no remote resources.
+    'unsafe-inline' on style-src only to allow JS-injected status colours.
+  -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>SecurePrint Agent</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-brand">
+      <span class="brand-icon">🖨</span>
+      <span class="brand-name">SecurePrint Agent</span>
+    </div>
+
+    <div class="header-status">
+      <span id="status-dot" class="status-dot status-dot--offline"></span>
+      <span id="status-address" class="status-address">Connecting…</span>
+      <span id="status-network"  class="status-network"></span>
+    </div>
+
+    <button id="btn-refresh" class="btn btn--secondary btn--sm header-btn">
+      ↻ Refresh
+    </button>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Jobs panel -->
+    <section class="panel jobs-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Assigned Print Jobs</h2>
+        <span id="jobs-count" class="badge">0 jobs</span>
+      </div>
+
+      <div id="jobs-empty" class="empty-state">
+        <p class="empty-icon">📭</p>
+        <p class="empty-text">No jobs assigned to this printer yet</p>
+        <p class="empty-hint">New jobs will appear here automatically via on-chain events.</p>
+      </div>
+
+      <div id="jobs-table-wrap" class="table-wrap hidden">
+        <table class="jobs-table">
+          <thead>
+            <tr>
+              <th>Job ID</th>
+              <th>Owner</th>
+              <th>Status</th>
+              <th>Expiry</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="jobs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Activity log -->
+    <section class="panel log-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Activity Log</h2>
+        <button id="btn-clear-log" class="btn btn--ghost btn--sm">Clear</button>
+      </div>
+      <div id="log-container" class="log-container"></div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

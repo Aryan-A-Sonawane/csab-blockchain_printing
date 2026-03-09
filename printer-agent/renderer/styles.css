@@ -1,0 +1,255 @@
+/* ── Reset & tokens ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-base:      #0a0a0f;
+  --bg-surface:   #12121a;
+  --bg-elevated:  #1a1a26;
+  --border:       #252535;
+
+  --accent:       #6366f1;
+  --accent-hover: #4f52e0;
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error:   #ef4444;
+  --info:    #3b82f6;
+
+  --text-primary:   #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted:     #475569;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+body { display: flex; flex-direction: column; height: 100vh; }
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  -webkit-app-region: drag;
+}
+.header button { -webkit-app-region: no-drag; }
+
+.header-brand   { display: flex; align-items: center; gap: 8px; }
+.brand-icon     { font-size: 18px; }
+.brand-name     { font-weight: 700; font-size: 15px; letter-spacing: -.3px; }
+
+.header-status  { display: flex; align-items: center; gap: 8px; flex: 1; margin-left: 20px; }
+
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background .3s, box-shadow .3s;
+}
+.status-dot--online  { background: var(--success); box-shadow: 0 0 6px var(--success); }
+.status-dot--offline { background: var(--text-muted); }
+.status-dot--error   { background: var(--error);   box-shadow: 0 0 6px var(--error); }
+
+.status-address {
+  font-family: 'Menlo', 'Consolas', monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.status-network {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.header-btn { margin-left: auto; flex-shrink: 0; }
+
+/* ── Main ───────────────────────────────────────────────────────────────── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* ── Panels ─────────────────────────────────────────────────────────────── */
+.panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  overflow: hidden;
+}
+.jobs-panel { flex: 1; min-height: 0; }
+.log-panel  { height: 190px; flex-shrink: 0; }
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+.panel-title { font-size: 13px; font-weight: 600; }
+
+/* ── Badge ──────────────────────────────────────────────────────────────── */
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+/* ── Empty state ────────────────────────────────────────────────────────── */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-muted);
+  padding: 32px;
+}
+.empty-icon { font-size: 36px; }
+.empty-text { font-weight: 500; color: var(--text-secondary); }
+.empty-hint { font-size: 12px; text-align: center; }
+
+/* ── Jobs table ─────────────────────────────────────────────────────────── */
+.table-wrap {
+  flex: 1;
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+.table-wrap.hidden { display: none; }
+
+.jobs-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.jobs-table th,
+.jobs-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.jobs-table th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: var(--bg-base);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.jobs-table tbody tr { transition: background .12s; }
+.jobs-table tbody tr:last-child td { border-bottom: none; }
+.jobs-table tbody tr:hover { background: var(--bg-elevated); }
+
+/* ── Status badges ──────────────────────────────────────────────────────── */
+.status-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  letter-spacing: .3px;
+}
+.status-badge--pending   { background: rgba(245,158,11,.15); color: var(--warning); }
+.status-badge--claimed   { background: rgba(99,102,241,.15); color: var(--accent); }
+.status-badge--completed { background: rgba(34,197,94,.15);  color: var(--success); }
+.status-badge--cancelled { background: rgba(239,68,68,.15);  color: var(--error); }
+.status-badge--expired   { background: rgba(71,85,105,.2);   color: var(--text-muted); }
+
+/* ── Action buttons in table ────────────────────────────────────────────── */
+.actions-cell { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s, background .12s;
+  white-space: nowrap;
+}
+.btn:active:not(:disabled) { transform: scale(.96); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn--primary  { background: var(--accent); color: #fff; }
+.btn--primary:not(:disabled):hover { background: var(--accent-hover); }
+
+.btn--success  { background: var(--success); color: #1a1a1a; font-weight: 600; }
+.btn--success:not(:disabled):hover { filter: brightness(1.1); }
+
+.btn--danger   { background: rgba(239,68,68,.15); color: var(--error); border: 1px solid rgba(239,68,68,.3); }
+.btn--danger:not(:disabled):hover  { background: rgba(239,68,68,.25); }
+
+.btn--secondary { background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border); }
+.btn--secondary:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+
+.btn--ghost { background: transparent; color: var(--text-secondary); }
+.btn--ghost:hover { color: var(--text-primary); }
+
+.btn--sm { padding: 4px 10px; font-size: 12px; }
+
+/* ── Log ────────────────────────────────────────────────────────────────── */
+.log-container {
+  flex: 1;
+  overflow-y: auto;
+  font-family: 'Menlo', 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.log-entry { display: flex; gap: 10px; }
+.log-time  { color: var(--text-muted); flex-shrink: 0; user-select: none; }
+
+.log-msg--success { color: var(--success); }
+.log-msg--error   { color: var(--error); }
+.log-msg--info    { color: var(--info); }
+.log-msg--warning { color: var(--warning); }
+
+/* ── Scrollbars ─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ── Utility ────────────────────────────────────────────────────────────── */
+.hidden { display: none !important; }
+.mono   { font-family: 'Menlo', 'Consolas', monospace; }

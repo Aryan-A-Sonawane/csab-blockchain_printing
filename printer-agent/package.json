@@ -1,0 +1,20 @@
+{
+  "name": "secureprint-agent",
+  "version": "1.0.0",
+  "description": "SecurePrint – Electron agent for print shop operators",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "cross-env NODE_ENV=development electron ."
+  },
+  "dependencies": {
+    "axios": "^1.7.0",
+    "dotenv": "^16.4.0",
+    "ethers": "^6.13.0",
+    "shamirs-secret-sharing": "^2.0.1"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^35.7.5"
+  }
+}
