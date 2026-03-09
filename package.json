@@ -1,0 +1,27 @@
+{
+  "name": "csab-blockchain_printing",
+  "version": "1.0.0",
+  "description": "> **Status:** Planning Complete — Development Starting Phase 1",
+  "main": "index.js",
+  "scripts": {
+    "test": "hardhat test",
+    "compile": "hardhat compile",
+    "deploy:mumbai": "hardhat run scripts/deploy.js --network mumbai"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aryan-A-Sonawane/csab-blockchain_printing.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Aryan-A-Sonawane/csab-blockchain_printing/issues"
+  },
+  "homepage": "https://github.com/Aryan-A-Sonawane/csab-blockchain_printing#readme",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.2",
+    "dotenv": "^17.3.1",
+    "hardhat": "^2.28.6"
+  }
+}
