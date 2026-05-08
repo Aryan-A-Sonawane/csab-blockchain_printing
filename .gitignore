@@ -1,8 +1,17 @@
 node_modules/
 artifacts/
 cache/
-.env
 coverage/
 coverage.json
 typechain/
 typechain-types/
+
+# env files — never commit secrets (Pinata JWTs, private keys, RPC URLs)
+.env
+.env.*
+!.env.example
+
+# also ignore env files in any sub-package
+**/.env
+**/.env.*
+!**/.env.example

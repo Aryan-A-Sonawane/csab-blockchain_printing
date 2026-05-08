@@ -20,6 +20,9 @@ export function Navbar() {
           <Link href="/dashboard" className="text-sm text-gray-300 hover:text-white transition-colors">
             Dashboard
           </Link>
+          <Link href="/shop" className="text-sm text-gray-300 hover:text-white transition-colors">
+            My Shop
+          </Link>
           <ConnectButton
             accountStatus="address"
             chainStatus="icon"

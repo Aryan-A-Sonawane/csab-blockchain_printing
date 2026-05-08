@@ -1,0 +1,16 @@
+{
+  "servers": {
+    "pinata": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "pinata-mcp",
+        "e:\\Btech\\TY\\SEM6\\CSAB\\CSAB_CP\\csab-blockchain_printing"
+      ],
+      "env": {
+        "PINATA_JWT": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySW5mb3JtYXRpb24iOnsiaWQiOiI4ZjdlYjBkOC1hZGVlLTRjNTgtOGZlOS1lMzQ3YjZjZTA1ZjciLCJlbWFpbCI6InMuYXJ5YW4wNTA1QGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJwaW5fcG9saWN5Ijp7InJlZ2lvbnMiOlt7ImRlc2lyZWRSZXBsaWNhdGlvbkNvdW50IjoxLCJpZCI6IkZSQTEifSx7ImRlc2lyZWRSZXBsaWNhdGlvbkNvdW50IjoxLCJpZCI6Ik5ZQzEifV0sInZlcnNpb24iOjF9LCJtZmFfZW5hYmxlZCI6ZmFsc2UsInN0YXR1cyI6IkFDVElWRSJ9LCJhdXRoZW50aWNhdGlvblR5cGUiOiJzY29wZWRLZXkiLCJzY29wZWRLZXlLZXkiOiI4ODQ1ZTNhMGE3ZTU2MjVhNWVhNSIsInNjb3BlZEtleVNlY3JldCI6Ijg5ZjUyNzkzOGFkZWI3Mzc0MzI1NjkwOTljZDBmODZiMGNiOGMyNzc3NjBjNTFkMDc2NzJiMWM2ZDIzYWVhNTciLCJleHAiOjE4MDQ2MjIxODV9.tHHpAbrIgogeuYiLphJ_Aox46tv7wtjaC4tMcgBC-Ic",
+        "GATEWAY_URL": "scarlet-managing-baboon-997.mypinata.cloud"
+      }
+    }
+  }
+}

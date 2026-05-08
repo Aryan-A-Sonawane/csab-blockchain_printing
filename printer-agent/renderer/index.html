@@ -35,6 +35,13 @@
   <!-- ── Main ───────────────────────────────────────────────────────────── -->
   <main class="main">
 
+    <!--
+      Shop-authentication banner. Hidden until the agent has verified the
+      configured wallet against PrintRegistry. If the wallet isn't a registered
+      shop, the banner shows a registration link and every job action is locked.
+    -->
+    <section id="auth-banner" class="auth-banner hidden"></section>
+
     <!-- Jobs panel -->
     <section class="panel jobs-panel">
       <div class="panel-header">
@@ -74,6 +81,128 @@
     </section>
 
   </main>
+
+  <!-- ── Print options modal ─────────────────────────────────────────────── -->
+  <!--
+    Replaces the OS print dialog. We never call webContents.print() with
+    silent:false, so the system dialog (which exposes "Save as PDF" / XPS) is
+    unreachable. The operator picks options here, we silent-print to the
+    chosen physical printer with those options applied.
+  -->
+  <div id="print-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="print-modal-title" class="modal-title">Print Options</h2>
+        <button id="print-modal-close" class="btn btn--ghost btn--sm" aria-label="Close">✕</button>
+      </div>
+
+      <p class="modal-subtitle">
+        Job <span id="print-modal-job" class="mono">#?</span>
+      </p>
+
+      <!--
+        Section 1 — file customisations (what the customer asked for).
+        These come first because shop-floor flow is: read the customer's
+        instructions ("two-sided, A4, B&W, two copies"), set them here.
+      -->
+      <h3 class="modal-section-title">Customer-requested options</h3>
+      <div class="modal-grid">
+        <div class="field">
+          <label for="opt-copies" class="field-label">Copies</label>
+          <input id="opt-copies" type="number" min="1" max="100" value="1" class="field-input" />
+        </div>
+
+        <div class="field">
+          <label for="opt-pagesize" class="field-label">Paper size</label>
+          <select id="opt-pagesize" class="field-input">
+            <option value="A4" selected>A4</option>
+            <option value="A3">A3</option>
+            <option value="A5">A5</option>
+            <option value="Letter">Letter</option>
+            <option value="Legal">Legal</option>
+            <option value="Tabloid">Tabloid</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Colour mode</span>
+          <div class="radio-row">
+            <label><input type="radio" name="opt-color" value="bw" checked /> Black &amp; white</label>
+            <label><input type="radio" name="opt-color" value="color" /> Colour</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Orientation</span>
+          <div class="radio-row">
+            <label><input type="radio" name="opt-orientation" value="portrait" checked /> Portrait</label>
+            <label><input type="radio" name="opt-orientation" value="landscape" /> Landscape</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="opt-duplex" class="field-label">Sides</label>
+          <select id="opt-duplex" class="field-input">
+            <option value="simplex" selected>Single-sided</option>
+            <option value="longEdge">Double-sided (long edge)</option>
+            <option value="shortEdge">Double-sided (short edge)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="opt-pps" class="field-label">Pages per sheet</label>
+          <select id="opt-pps" class="field-input">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+            <option value="9">9</option>
+            <option value="16">16</option>
+          </select>
+        </div>
+
+        <div class="field field--wide">
+          <label for="opt-pages" class="field-label">Page range <span class="field-hint">(e.g. 1-3, 5, 8-10 — leave blank for all)</span></label>
+          <input id="opt-pages" type="text" placeholder="all pages" class="field-input" />
+        </div>
+      </div>
+
+      <!--
+        Section 2 — destination printer. Placed last so the operator finalises
+        customisation first, then picks where it goes. Saved selection is
+        pre-filled so the common case is one click.
+      -->
+      <h3 class="modal-section-title">Destination printer</h3>
+      <div class="modal-grid">
+        <div class="field field--wide">
+          <div class="field-row">
+            <label for="modal-printer-select" class="field-label">Send to</label>
+            <button id="btn-refresh-printers" type="button" class="btn btn--ghost btn--sm">↻ Rescan</button>
+          </div>
+          <select id="modal-printer-select" class="field-input">
+            <option value="">— Select a physical printer —</option>
+          </select>
+          <p id="modal-printer-hint" class="field-hint field-hint--block">
+            Only physical printers are listed. Print-to-PDF, XPS, OneNote, and Fax drivers are
+            hidden — they would save the decrypted file to disk.
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <p class="modal-security">
+          🔒 The system print dialog is intentionally bypassed — your output goes
+          directly to the selected printer. "Save as PDF" / XPS / OneNote are
+          blocked by design.
+        </p>
+        <div class="modal-actions">
+          <button id="print-modal-cancel" class="btn btn--secondary">Cancel</button>
+          <button id="print-modal-confirm" class="btn btn--primary">🖨 Print</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

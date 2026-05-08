@@ -119,7 +119,6 @@ contract PrintJob {
         require(keyFragments.length >= 2 && keyFragments.length <= 10, "PrintJob: fragments must be 2-10");
         require(threshold >= 2 && threshold <= keyFragments.length, "PrintJob: invalid threshold");
         require(printer != address(0), "PrintJob: zero printer address");
-        require(printer != msg.sender, "PrintJob: owner cannot be printer");
         require(registry.isRegistered(printer), "PrintJob: printer not in registry");
         require(
             expiryDuration >= 5 minutes && expiryDuration <= 24 hours,

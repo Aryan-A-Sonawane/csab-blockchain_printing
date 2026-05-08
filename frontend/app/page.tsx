@@ -16,7 +16,7 @@ export default function HomePage() {
           using Shamir&apos;s Secret Sharing, and stores only an encrypted copy
           on IPFS. The key is destroyed on-chain the moment printing is confirmed.
         </p>
-        <div className="flex gap-4 mt-4">
+        <div className="flex flex-wrap justify-center gap-4 mt-4">
           <Link
             href="/print"
             className="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-lg font-medium transition-colors"
@@ -28,6 +28,12 @@ export default function HomePage() {
             className="px-6 py-3 border border-gray-700 hover:border-gray-500 rounded-lg font-medium transition-colors"
           >
             View Dashboard
+          </Link>
+          <Link
+            href="/shop"
+            className="px-6 py-3 border border-gray-700 hover:border-gray-500 rounded-lg font-medium transition-colors"
+          >
+            I&apos;m a Shop Owner
           </Link>
         </div>
       </div>

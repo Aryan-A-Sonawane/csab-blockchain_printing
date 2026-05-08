@@ -1,0 +1,12 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Classes\secureprint]
+@="URL:SecurePrint Protocol"
+"URL Protocol"=""
+
+[HKEY_CURRENT_USER\Software\Classes\secureprint\shell]
+
+[HKEY_CURRENT_USER\Software\Classes\secureprint\shell\open]
+
+[HKEY_CURRENT_USER\Software\Classes\secureprint\shell\open\command]
+@="\"E:\\Btech\\TY\\SEM6\\CSAB\\CSAB_CP\\csab-blockchain_printing\\printer-agent\\node_modules\\electron\\dist\\electron.exe\" \"E:\\Btech\\TY\\SEM6\\CSAB\\CSAB_CP\\csab-blockchain_printing\\printer-agent\" \"%1\""

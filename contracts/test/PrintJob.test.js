@@ -209,14 +209,6 @@ describe("PrintJob", function () {
       ).to.be.revertedWith("PrintJob: zero printer address");
     });
 
-    it("reverts if owner tries to assign themselves as printer", async function () {
-      await expect(
-        printJob
-          .connect(owner)
-          .createJob(VALID_CID, makeFragments(3), 2, owner.address, ONE_HOUR)
-      ).to.be.revertedWith("PrintJob: owner cannot be printer");
-    });
-
     it("reverts if printer is not in the registry", async function () {
       await expect(
         printJob
