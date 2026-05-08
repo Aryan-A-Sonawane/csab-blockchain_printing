@@ -83,8 +83,15 @@ async function getJob(jobId) {
 }
 
 async function getAssignedJobs(printerAddress, fromIndex = 0, limit = 50) {
-  const raws = await printJobContract.getJobsByPrinter(printerAddress, fromIndex, limit);
-  return raws.map(_normalizeJob);
+  // getJobsByPrinter returns uint256[] of job IDs, not full structs.
+  const jobIds = await printJobContract.getJobsByPrinter(
+    printerAddress,
+    BigInt(fromIndex),
+    BigInt(limit),
+  );
+  if (!jobIds || jobIds.length === 0) return [];
+  const jobs = await Promise.all(Array.from(jobIds).map((id) => getJob(id)));
+  return jobs;
 }
 
 /**
@@ -125,7 +132,12 @@ async function cancelJob(jobId) {
 function onJobAssigned(printerAddress, callback) {
   if (!printJobContract) throw new Error('blockchainService not initialized');
   const filter = printJobContract.filters.JobCreated(null, null, printerAddress);
-  _assignedListener = (jobId) => callback(jobId);
+  // ethers v6: DeferredTopicFilter listeners receive a single ContractEventPayload
+  // object, not spread args.  The decoded args live in payload.args[].
+  _assignedListener = (eventPayload) => {
+    const jobId = BigInt(eventPayload.args[0]);
+    callback(jobId);
+  };
   printJobContract.on(filter, _assignedListener);
 }
 

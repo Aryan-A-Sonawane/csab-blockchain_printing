@@ -103,9 +103,10 @@ ipcMain.handle('claim-and-print', async (_event, jobId) => {
     const plaintext = cryptoService.decryptFile(encryptedBuffer, rawKey);
     sendLog('success', `Decrypted ${plaintext.length} bytes. Opening print dialog…`);
 
-    // 6. Write temp file + open with OS default app
-    await printService.printDocument(plaintext);
-    sendLog('success', 'Document sent to OS print handler. Use "Mark as Printed" after confirming the printout.');
+    // 6. Open system print dialog (PDF: in-memory Electron window; other: temp file)
+    const result = await printService.printDocument(plaintext);
+    sendLog('success', 'Print dialog opened. Click Print in the dialog, then click "Mark as Printed".');
+    sendLog('info', `Result: ${result}`);
 
     // Return updated job (now CLAIMED)
     const updatedJob = await blockchainService.getJob(bigId);
@@ -145,30 +146,37 @@ ipcMain.handle('cancel-job', async (_event, jobId) => {
 });
 
 // ── App lifecycle ─────────────────────────────────────────────────────────────
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  // Initialise blockchain BEFORE creating window so IPC handlers work immediately.
+  // If init fails we still show the window but with a 'Connection failed' status.
+  let initError = null;
+  try {
+    await blockchainService.init();
+  } catch (err) {
+    initError = err.message;
+  }
+
   createWindow();
 
-  // Initialise blockchain service once the renderer has loaded
   mainWindow.webContents.once('did-finish-load', async () => {
-    try {
-      await blockchainService.init();
-      const address = blockchainService.getAddress();
-      const network = await blockchainService.getNetwork();
-      sendLog('success', `Agent ready. Wallet: ${address} on ${network.name || `chain ${network.chainId}`}`);
-
-      // Subscribe to new jobs assigned to this printer
-      blockchainService.onJobAssigned(address, async (jobId) => {
-        sendLog('info', `New job #${jobId.toString()} assigned to this printer.`);
-        try {
-          const job = await blockchainService.getJob(jobId);
-          sendJobUpdate(job);
-        } catch (err) {
-          sendLog('error', `Could not load new job #${jobId}: ${err.message}`);
-        }
-      });
-    } catch (err) {
-      sendLog('error', `Initialisation failed: ${err.message} — check your .env file.`);
+    if (initError) {
+      sendLog('error', `Initialisation failed: ${initError} — check your .env file.`);
+      return;
     }
+    const address = blockchainService.getAddress();
+    const network = await blockchainService.getNetwork();
+    sendLog('success', `Agent ready. Wallet: ${address} on ${network.name || `chain ${network.chainId}`}`);
+
+    // Subscribe to new jobs assigned to this printer
+    blockchainService.onJobAssigned(address, async (jobId) => {
+      sendLog('info', `New job #${jobId.toString()} assigned to this printer.`);
+      try {
+        const job = await blockchainService.getJob(jobId);
+        sendJobUpdate(job);
+      } catch (err) {
+        sendLog('error', `Could not load new job #${jobId}: ${err.message}`);
+      }
+    });
   });
 });
 

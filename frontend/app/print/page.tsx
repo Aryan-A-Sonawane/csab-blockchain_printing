@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useAccount } from "wagmi";
+import { useAccount, useChainId, useSwitchChain } from "wagmi";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { encryptFile } from "@/lib/crypto/encrypt";
 import { shamirSplit } from "@/lib/crypto/shamir";
@@ -14,6 +14,8 @@ import {
   ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
 
+const HARDHAT_CHAIN_ID = 31337;
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type Step = "idle" | "encrypting" | "uploading" | "submitting" | "done" | "error";
@@ -22,6 +24,9 @@ type Step = "idle" | "encrypting" | "uploading" | "submitting" | "done" | "error
 
 export default function PrintPage() {
   const { isConnected, address } = useAccount();
+  const chainId = useChainId();
+  const isWrongNetwork = isConnected && chainId !== HARDHAT_CHAIN_ID;
+  const { switchChain, isPending: isSwitching } = useSwitchChain();
 
   const [file, setFile] = useState<File | null>(null);
   const [printerAddress, setPrinterAddress] = useState("");
@@ -76,6 +81,7 @@ export default function PrintPage() {
 
       // ── Step 4: Submit to smart contract ────────────────────────────────
       setStep("submitting");
+      // createJob throws on contract revert — the outer catch will surface the message.
       const newJobId = await createJob(
         cid,
         hexFragments,
@@ -84,7 +90,7 @@ export default function PrintPage() {
         expiryMinutes * 60
       );
 
-      if (!newJobId && newJobId !== 0n) return fail("Transaction failed or was rejected.");
+      if (newJobId == null) return fail("Wallet not connected.");
 
       setJobId(newJobId.toString());
       setStep("done");
@@ -130,6 +136,25 @@ export default function PrintPage() {
   return (
     <div className="max-w-xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">New Print Job</h1>
+
+      {isWrongNetwork && (
+        <div className="flex items-start gap-3 p-4 mb-6 rounded-lg bg-yellow-950 border border-yellow-700 text-yellow-300">
+          <ExclamationTriangleIcon className="h-5 w-5 shrink-0 mt-0.5" />
+          <div className="text-sm flex-1">
+            <p className="font-semibold mb-1">Wrong network — connected to chain {chainId}, need Hardhat (31337)</p>
+            <button
+              type="button"
+              onClick={() => switchChain({ chainId: HARDHAT_CHAIN_ID })}
+              disabled={isSwitching}
+              className="mt-1 px-3 py-1.5 bg-yellow-700 hover:bg-yellow-600 disabled:opacity-50 text-white rounded text-xs font-semibold transition-colors"
+            >
+              {isSwitching ? "Switching…" : "Switch to Hardhat Localhost"}
+            </button>
+            <p className="mt-2 text-yellow-500 text-xs">If switching fails, add the network manually in MetaMask: RPC <code className="bg-yellow-900 px-1 rounded">http://127.0.0.1:8545</code> · Chain ID <code className="bg-yellow-900 px-1 rounded">31337</code> · Symbol <code className="bg-yellow-900 px-1 rounded">ETH</code></p>
+            <p className="mt-1 text-yellow-500 text-xs">Still failing after switching? MetaMask → Settings → Advanced → <strong>Reset Account</strong></p>
+          </div>
+        </div>
+      )}
 
       {step === "error" && (
         <div className="flex items-start gap-3 p-4 mb-6 rounded-lg bg-red-950 border border-red-800 text-red-300">

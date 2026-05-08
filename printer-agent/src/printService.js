@@ -3,7 +3,6 @@
 const path = require('path');
 const fs   = require('fs');
 const os   = require('os');
-const { shell } = require('electron');
 
 // ── File-type detection ──────────────────────────────────────────────────────
 const MAGIC = [
@@ -24,15 +23,11 @@ function detectExtension(buffer) {
 }
 
 // ── Secure deletion ──────────────────────────────────────────────────────────
-/**
- * Overwrites the file with zeros before unlinking it.
- * Best-effort – doesn't account for filesystem journaling or SSD wear-levelling.
- */
 function secureDelete(filePath) {
   try {
     const stat = fs.statSync(filePath);
     const fd   = fs.openSync(filePath, 'r+');
-    const CHUNK = 64 * 1024; // 64 KB
+    const CHUNK = 64 * 1024;
     const zeros = Buffer.alloc(CHUNK);
     let written = 0;
     while (written < stat.size) {
@@ -45,30 +40,84 @@ function secureDelete(filePath) {
   try { fs.unlinkSync(filePath); } catch (_) { /* best effort */ }
 }
 
+// ── PDF: print inside a sandboxed Electron window (document never hits disk) ─
+/**
+ * Loads the PDF as a data: URL in a locked-down BrowserWindow, opens the system
+ * print dialog, then closes the window when done.  No file is ever written.
+ *
+ * Security properties:
+ *  - devTools disabled  → operator cannot inspect/extract the data: URL
+ *  - setMenu(null)      → no File → Save menu entry
+ *  - window closes immediately after the print dialog is dismissed
+ *  - plaintext only lives in renderer memory for the duration of the dialog
+ */
+function printPdfInElectron(pdfBuffer) {
+  return new Promise((resolve, reject) => {
+    const { BrowserWindow } = require('electron');
+
+    const win = new BrowserWindow({
+      width:  900,
+      height: 700,
+      title:  'SecurePrint – Print Document',
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration:  false,
+        devTools:         false,  // prevent DevTools extraction
+      },
+    });
+
+    win.setMenu(null); // removes File/Edit menu → no "Save as…" shortcut
+
+    // Block every download attempt (including the PDF viewer's own download button)
+    win.webContents.session.on('will-download', (event, item) => {
+      item.cancel();
+    });
+
+    const base64 = pdfBuffer.toString('base64');
+    win.loadURL(`data:application/pdf;base64,${base64}`);
+
+    win.webContents.once('did-finish-load', () => {
+      win.webContents.print({ silent: false, printBackground: true }, (success, errorType) => {
+        // Always close — plaintext freed from memory
+        win.destroy();
+        resolve(success ? 'printed' : `print-skipped:${errorType ?? 'cancelled'}`);
+      });
+    });
+
+    // Operator closed window without printing
+    win.on('closed', () => resolve('window-closed'));
+  });
+}
+
 // ── Print ────────────────────────────────────────────────────────────────────
 /**
- * Writes the decrypted document to a temporary file (mode 0600) and opens it
- * with the OS default application so the operator can review and print.
+ * For PDFs: renders in a sandboxed Electron window and sends to system print
+ * dialog — document never touches the filesystem.
  *
- * The temp file is scheduled for secure deletion after 60 seconds, giving
- * the application time to spool the document.
+ * For other formats: writes a 0600 temp file, opens with OS default app, then
+ * securely overwrites and deletes after 30 seconds (enough for spooling).
  *
- * @param {Buffer} plaintext   Decrypted document bytes.
- * @returns {Promise<string>}  Resolved path of the temp file that was opened.
+ * @param {Buffer} plaintext  Decrypted document bytes.
  */
 async function printDocument(plaintext) {
-  const ext     = detectExtension(plaintext);
+  const ext = detectExtension(plaintext);
+
+  if (ext === '.pdf') {
+    return printPdfInElectron(plaintext);
+  }
+
+  // Non-PDF fallback: temp file approach
+  const { shell } = require('electron');
   const tmpName = `secureprint_${Date.now()}${ext}`;
   const tmpPath = path.join(os.tmpdir(), tmpName);
 
-  // Write with owner-read/write only (0600)
   fs.writeFileSync(tmpPath, plaintext, { mode: 0o600 });
 
   const errMsg = await shell.openPath(tmpPath);
   if (errMsg) throw new Error(`OS could not open document: ${errMsg}`);
 
-  // Schedule secure deletion after 60 s
-  setTimeout(() => secureDelete(tmpPath), 60_000);
+  // 30 s is ample time for the print spooler to read the file
+  setTimeout(() => secureDelete(tmpPath), 30_000);
 
   return tmpPath;
 }

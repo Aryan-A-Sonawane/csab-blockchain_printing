@@ -13,10 +13,11 @@
 import { useState } from "react";
 import { useWalletClient, usePublicClient } from "wagmi";
 import { getContract, parseEventLogs } from "viem";
+import { hardhat } from "wagmi/chains";
 import { PRINT_JOB_ABI } from "@/lib/abis";
 
 const CONTRACT_ADDRESS = process.env
-  .NEXT_PUBLIC_PRINTJOB_CONTRACT_ADDRESS as `0x${string}`;
+  .NEXT_PUBLIC_PRINT_JOB_ADDRESS as `0x${string}`;
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -58,7 +59,9 @@ interface ContractState {
 
 export function usePrintJob() {
   const { data: walletClient } = useWalletClient();
-  const publicClient = usePublicClient();
+  // Pin to chainId 31337 (Hardhat) so simulation always targets the local node,
+  // regardless of which chain wagmi has as the connected default.
+  const publicClient = usePublicClient({ chainId: hardhat.id });
   const [state, setState] = useState<ContractState>({ loading: false, error: null });
 
   const setLoading = (loading: boolean) =>
@@ -113,8 +116,9 @@ export function usePrintJob() {
       const jobId = logs[0]?.args?.jobId ?? null;
       return jobId != null ? BigInt(jobId) : null;
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Transaction failed");
-      return null;
+      const msg = err instanceof Error ? err.message : "Transaction failed";
+      setError(msg);
+      throw new Error(msg); // re-throw so callers surface the real revert reason
     } finally {
       setLoading(false);
     }

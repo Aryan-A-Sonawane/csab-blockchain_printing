@@ -33,13 +33,17 @@ export async function POST(req: NextRequest) {
       JSON.stringify({ cidVersion: 1 })
     );
 
+    const jwt = process.env.PINATA_JWT;
+    if (!jwt) {
+      return NextResponse.json({ error: "PINATA_JWT not configured" }, { status: 500 });
+    }
+
     const response = await axios.post(
       "https://api.pinata.cloud/pinning/pinFileToIPFS",
       pinataForm,
       {
         headers: {
-          pinata_api_key: process.env.PINATA_API_KEY!,
-          pinata_secret_api_key: process.env.PINATA_SECRET_KEY!,
+          Authorization: `Bearer ${jwt}`,
         },
         maxBodyLength: Infinity,
       }
